@@ -40,7 +40,7 @@ export interface Project {
 
 export interface Asset {
   id: string;
-  type: "video" | "image";
+  type: "video" | "image" | "youtube" | "youtub";
   src: string;
   title?: string;
 }

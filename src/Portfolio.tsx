@@ -4,7 +4,23 @@ import { defaultProfile, defaultSkillGroups, defaultExperiences, defaultProjects
 import Layout from "./components/Layout";
 import { MailIcon, GithubIcon, LinkedinIcon, LinkArrowIcon, CameraIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, PlayIcon, ExpandIcon } from "./icons";
 
+const getYouTubeVideoId = (url: string): string | null => {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname === "youtu.be") return parsed.pathname.slice(1).split("/")[0] || null;
+    if (parsed.hostname.endsWith("youtube.com")) {
+      if (parsed.pathname.startsWith("/watch")) return parsed.searchParams.get("v");
+      const parts = parsed.pathname.split("/").filter(Boolean);
+      if (["embed", "shorts", "live"].includes(parts[0])) return parts[1] || null;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+};
 
+const isYouTubeAsset = (asset: Asset) =>
+  asset.type === "youtube" || asset.type === "youtub";
 
 const SectionHeading = ({ children }: { children: React.ReactNode }) => (
   <h2 className="inline-block text-lg font-bold uppercase tracking-wide underline decoration-2 underline-offset-4">
@@ -67,7 +83,13 @@ const ProjectGalleryModal = ({
 
   if (!currentItem) return null;
 
-  const isVideo = currentItem.type === "video" || currentItem.src.endsWith(".mp4") || currentItem.src.endsWith(".webm");
+  const isYouTube = isYouTubeAsset(currentItem);
+  const isVideo =
+    isYouTube ||
+    currentItem.type === "video" ||
+    currentItem.src.endsWith(".mp4") ||
+    currentItem.src.endsWith(".webm");
+  const youtubeId = isYouTube ? getYouTubeVideoId(currentItem.src) : null;
 
   return (
     <div
@@ -89,7 +111,7 @@ const ProjectGalleryModal = ({
         <div className="flex items-center justify-between gap-4 border-b border-border-soft pb-3">
           <div className="flex items-center gap-2 min-w-0">
             <span className="shrink-0 text-2xs uppercase tracking-wider px-1.5 py-0.5 rounded-xs border border-border bg-surface font-bold">
-              {isVideo ? "VIDEO" : "STILL"}
+              {isYouTube ? "YOUTUBE" : isVideo ? "VIDEO" : "STILL"}
             </span>
             <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wide text-text truncate">
               {title}
@@ -107,7 +129,16 @@ const ProjectGalleryModal = ({
 
         {/* Media stage */}
         <div className="relative mt-3.5 flex-1 min-h-0 flex items-center justify-center overflow-hidden rounded-xs border-[2px] border-border bg-surface">
-          {isVideo ? (
+          {isYouTube && youtubeId ? (
+            <iframe
+              key={youtubeId}
+              src={`https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0`}
+              title={`${title} YouTube video`}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              className="aspect-video max-h-[62vh] w-full border-0 bg-black"
+            />
+          ) : isVideo ? (
             <video
               key={currentItem.src}
               src={currentItem.src}
@@ -161,7 +192,13 @@ const ProjectGalleryModal = ({
           {items.length > 1 && (
             <div className="flex items-center gap-2 overflow-x-auto py-1 border-t border-dashed border-border-soft">
               {items.map((item, i) => {
-                const itemIsVideo = item.type === "video" || item.src.endsWith(".mp4") || item.src.endsWith(".webm");
+                const itemIsYouTube = isYouTubeAsset(item);
+                const itemVideoId = itemIsYouTube ? getYouTubeVideoId(item.src) : null;
+                const itemIsVideo =
+                  itemIsYouTube ||
+                  item.type === "video" ||
+                  item.src.endsWith(".mp4") ||
+                  item.src.endsWith(".webm");
                 const isSelected = i === index;
                 return (
                   <button
@@ -174,7 +211,13 @@ const ProjectGalleryModal = ({
                         : "border-border-soft opacity-60 hover:opacity-100"
                     }`}
                   >
-                    {itemIsVideo ? (
+                    {itemIsYouTube && itemVideoId ? (
+                      <img
+                        src={`https://i.ytimg.com/vi/${itemVideoId}/mqdefault.jpg`}
+                        alt=""
+                        className="w-full h-full object-cover"
+                      />
+                    ) : itemIsVideo ? (
                       <div className="w-full h-full bg-accent-soft flex items-center justify-center text-text">
                         <PlayIcon className="h-3 w-3" />
                       </div>
@@ -385,7 +428,10 @@ const ProjectsSection = ({ projects }: { projects: Project[] }) => {
 
                   <div className="flex gap-3 overflow-x-auto pb-1.5 pt-0.5 no-scrollbar scroll-smooth">
                     {assets.map((asset, assetIdx) => {
+                      const isYouTube = isYouTubeAsset(asset);
+                      const youtubeId = isYouTube ? getYouTubeVideoId(asset.src) : null;
                       const isVideo =
+                        isYouTube ||
                         asset.type === "video" ||
                         asset.src.endsWith(".mp4") ||
                         asset.src.endsWith(".webm");
@@ -399,7 +445,21 @@ const ProjectsSection = ({ projects }: { projects: Project[] }) => {
                           title="Click to view in modal"
                         >
                           <div className="relative aspect-video w-full overflow-hidden bg-bg/60">
-                            {isVideo ? (
+                            {isYouTube && youtubeId ? (
+                              <div className="relative w-full h-full flex items-center justify-center bg-black/20">
+                                <img
+                                  src={`https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`}
+                                  alt={`${project.title} YouTube preview ${assetIdx + 1}`}
+                                  className="w-full h-full object-cover"
+                                  loading="lazy"
+                                />
+                                <div className="absolute inset-0 flex items-center justify-center bg-black/25 group-hover/item:bg-black/15 transition-colors">
+                                  <div className="rounded-full border border-border bg-bg/90 p-2 shadow-sm text-text">
+                                    <PlayIcon className="h-3.5 w-3.5" />
+                                  </div>
+                                </div>
+                              </div>
+                            ) : isVideo ? (
                               <div className="relative w-full h-full flex items-center justify-center bg-accent-soft/40">
                                 <video
                                   src={asset.src}
@@ -424,7 +484,7 @@ const ProjectsSection = ({ projects }: { projects: Project[] }) => {
 
                             {/* Corner tag */}
                             <span className="absolute top-1 left-1 rounded-xs border border-border/80 bg-bg/90 px-1 py-0.2 text-[9px] font-mono font-bold uppercase tracking-wider text-text">
-                              {isVideo ? "VID" : "IMG"} #{assetIdx + 1}
+                              {isYouTube ? "YT" : isVideo ? "VID" : "IMG"} #{assetIdx + 1}
                             </span>
 
                             <span className="absolute bottom-1 right-1 opacity-0 group-hover/item:opacity-100 transition-opacity rounded-xs border border-border bg-bg/95 p-1 text-text shadow-xs">
@@ -468,12 +528,65 @@ const ProjectsSection = ({ projects }: { projects: Project[] }) => {
 };
 
 /* ----------------------------------------------------------------------- */
+/*  Section: Hackathons                                                     */
+/* ----------------------------------------------------------------------- */
+
+const hackathonImages = [
+  "/hackathon/1.jpeg",
+  "/hackathon/2.jpeg",
+];
+
+const HackathonsSection = () => (
+  <section className="mt-12">
+    <SectionHeading>05. Hackathons</SectionHeading>
+
+    <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(280px,0.75fr)] md:items-start">
+      <div className="border-l-2 border-border-soft pl-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h3 className="text-lg font-bold uppercase tracking-wide">
+            الهاكاثون الوطني للعمل التطوعي
+          </h3>
+          <time className="text-xs font-semibold text-muted">2026</time>
+        </div>
+
+        <p className="mt-3 max-w-180 text-base leading-[1.75] text-text">
+          Participated in the National Volunteer Work Hackathon. Our team achieved
+          <strong> 1st place in the state qualifiers</strong> and
+          <strong> 6th place in the regional qualifiers</strong>.
+        </p>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          <span className="rounded-xs border border-border-soft bg-surface px-3 py-1.5 text-xs font-bold uppercase tracking-wide">
+            1st Place - State Qualifiers
+          </span>
+          <span className="rounded-xs border border-border-soft bg-surface px-3 py-1.5 text-xs font-bold uppercase tracking-wide">
+            6th Place - Regional Qualifiers
+          </span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        {hackathonImages.map((src, index) => (
+          <img
+            key={src}
+            src={src}
+            alt={`National Volunteer Hackathon picture ${index + 1}`}
+            className="h-44 w-full object-cover rounded-xs border border-border bg-surface"
+            loading="lazy"
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+/* ----------------------------------------------------------------------- */
 /*  Section: Education                                                      */
 /* ----------------------------------------------------------------------- */
 
 const EducationSection = ({ education }: { education: Education[] }) => (
   <section className="mt-12">
-    <SectionHeading>05. Education</SectionHeading>
+    <SectionHeading>06. Education</SectionHeading>
 
     <div className="mt-6 flex flex-col gap-6">
       {education.map((edu) => (
@@ -498,7 +611,7 @@ const EducationSection = ({ education }: { education: Education[] }) => (
 
 const LanguagesSection = ({ languages }: { languages: Language[] }) => (
   <section className="mt-12">
-    <SectionHeading>06. Languages</SectionHeading>
+    <SectionHeading>07. Languages</SectionHeading>
 
     <div className="mt-4 flex flex-wrap gap-3">
       {languages.map((lang) => (
@@ -611,6 +724,8 @@ export default function Portfolio({
         <ExperienceSection experiences={experiences} />
 
         <ProjectsSection projects={projects} />
+
+        <HackathonsSection />
 
         <EducationSection education={education} />        
 

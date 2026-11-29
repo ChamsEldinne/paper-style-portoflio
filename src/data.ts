@@ -139,6 +139,40 @@ export const defaultExperiences: Experience[] = [
 ];
 
 export const defaultProjects: Project[] = [
+    {
+    id: "proj-20",
+    title: "DecoX — AI Interior Design & Furniture Visualization SaaS",
+    link: "https://decox.online",
+    bullets: [
+      "Designed and built a multi-tenant AI-powered SaaS platform that enables furniture retailers to showcase their products through realistic AI-generated interior designs.",
+      "Developed an AI-powered furniture visualization workflow allowing users to upload room and furniture images and generate customized interior design concepts.",
+      "Architected a scalable backend using Express.js, TypeScript, PostgreSQL, and Prisma, with tenant-aware data management and isolated business workspaces.",
+      "Integrated AI models through LangChain and OpenAI to orchestrate image generation workflows and deliver customized interior design experiences.",
+      "Implemented product catalog management, image storage, customer conversations, and AI usage tracking with tenant-based credit management.",
+      "Built the platform around a multi-tenant SaaS architecture to support multiple furniture businesses, each managing their own products, customers, and AI-powered workflows.",
+    ],
+    tech: [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Node.js",
+      "Express.js",
+      "PostgreSQL",
+      "Prisma",
+      "LangChain",
+      "OpenAI",
+    ],
+    assets: [
+       { id: "asset-7", type: "youtube", src: "https://youtu.be/8oaLduPjiYQ?si=9G158Kenv8zBjTtv" },
+      { id: "asset-1", type: "image", src: "decox/1.png" },
+      { id: "asset-2", type: "image", src: "decox/2.png" },
+      { id: "asset-3", type: "image", src: "decox/3.png" },
+      { id: "asset-4", type: "image", src: "decox/4.png" },
+      { id: "asset-5", type: "image", src: "decox/5.png" },
+      { id: "asset-6", type: "image", src: "decox/6.png" } ,
+      // { id: "asset-7", type: "youtube", src: "https://youtu.be/8oaLduPjiYQ?si=9G158Kenv8zBjTtv" },
+    ],
+  },
   {
     id: "proj-1",
     title: "DBForge — AI Database Design Agent",
@@ -152,6 +186,41 @@ export const defaultProjects: Project[] = [
     assets: [
       { id: "asset-1", type: "image", src: "dbforge/1.png" },
       { id: "asset-2", type: "video", src: "dbforge/2.mp4" },
+    ],
+  },
+    {
+    id: "proj-11",
+    title: "Point of Sale & Inventory Management System",
+    bullets: [
+      "Architected a high-performance, cross-platform desktop POS application using Tauri, Next.js, TypeScript, and Rust, designed for offline-first operation and low resource consumption.",
+      "Engineered relational database schemas and migration workflows to manage multi-session registers, inventory movements, product returns, and supplier ledgers.",
+      "Developed real-time cashier workflows with instant barcode scanning, automated price calculations, and customizable receipt printing templates.",
+      "Implemented efficient state management and API data-fetching pipelines using React Query to ensure responsive UI updates during high-throughput checkout sessions.",
+      "Designed interactive analytical dashboards for inventory monitoring, low-stock alerts, sales performance tracking, and profit margin reporting.",
+    ],
+    tech: [
+      "Tauri",
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Rust",
+      "PostgreSQL",
+      "MySQL",
+      "React Query",
+      "Tailwind CSS",
+    ],
+     assets: [
+      { id: "asset-1", type: "image", src: "posecom/1.png" },
+      { id: "asset-2", type: "image", src: "posecom/2.png" },
+      { id: "asset-3", type: "image", src: "posecom/3.png" },
+      { id: "asset-4", type: "image", src: "posecom/4.png" }, 
+      { id: "asset-5", type: "image", src: "posecom/5.png" },
+      { id: "asset-6", type: "image", src: "posecom/6.png"  },
+      { id: "asset-7", type: "image", src: "posecom/7.png" },
+      { id: "asset-8", type: "image", src: "posecom/8.png"  },
+      { id: "asset-9", type: "image", src: "posecom/9.png" },
+      { id: "asset-10", type: "image", src: "posecom/10.png"  },
+      { id: "asset-11", type: "image", src: "posecom/11.png" },
     ],
   },
   {
